@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google ADK Workshop — Concepts</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/atom-one-dark.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=HK+Grotesk:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 1 — Cover
+══════════════════════════════════════════════════ -->
+<section>
+  <div style="display:flex; flex-direction:column; justify-content:center; height:100%;">
+    <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+    <p class="cover-eyebrow">Concepts &amp; Foundations</p>
+    <h1 class="cover-title">Understanding<br>Google ADK</h1>
+    <p class="cover-subtitle">
+      What an agent is &nbsp;·&nbsp; How it thinks &nbsp;·&nbsp; What it can do<br>
+      <span style="margin-top:6px; display:inline-block;">
+        <code style="background:var(--color-primary-50); color:var(--color-primary-700); padding:3px 8px; border-radius:var(--radius-4); font-size:0.9em;">A didactic deck — no code required</code>
+      </span>
+    </p>
+  </div>
+  <div class="slide-footer">slides/concepts.html</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 2 — What is an agent?
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>What is an agent?</h2>
+  <p style="font-size:0.7em; color:var(--color-neutral-600); margin: var(--space-12) 0 var(--space-20) 0;">
+    An <strong style="color:var(--color-neutral-900);">agent</strong> is an LLM that can <em>decide</em> &amp; <em>act</em>.
+  </p>
+  <div class="cols" style="margin-top: var(--space-20);">
+    <div class="concept-card prime">
+      <p class="card-eyebrow">Plain LLM</p>
+      <p class="card-title">Answers from training data</p>
+      <p class="card-body">
+        Takes a prompt → generates text. No memory across turns. No way to look up fresh information or affect the world.
+      </p>
+      <p class="card-meta"><strong>Example:</strong> "What's 2+2?" → "4"</p>
+    </div>
+    <div class="concept-card primary">
+      <p class="card-eyebrow">Agent</p>
+      <p class="card-title">Decides which tools to use</p>
+      <p class="card-body">
+        Takes a goal → plans, picks <strong>tools</strong>, executes them, reads results, decides what to do next. Can loop until done.
+      </p>
+      <p class="card-meta"><strong>Example:</strong> "Book a flight to Tokyo" → searches, compares, books</p>
+    </div>
+  </div>
+  <div class="callout info" style="margin-top: var(--space-24);">
+    🧠 An agent = LLM (brain) + Tools (hands) + Loop (autonomy)
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 3 — The agent loop
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>The agent loop</h2>
+  <p style="font-size:0.65em; color:var(--color-neutral-600); margin: var(--space-8) 0 var(--space-16) 0;">
+    How an agent <em>thinks</em>, step by step.
+  </p>
+
+  <div class="flow" style="margin-top: var(--space-24);">
+    <div class="flow-node primary">USER<br><small>"Plan my trip"</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node filled-prime">REASON<br><small>What's needed?</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node">CALL TOOL<br><small>search_flights()</small></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node success">OBSERVE<br><small>Read result</small></div>
+    <div class="flow-arrow">↻</div>
+    <div class="flow-node filled-prime">REASON<br><small>Done? Or more?</small></div>
+  </div>
+
+  <div class="cols-3" style="margin-top: var(--space-24);">
+    <div class="concept-card prime" style="padding: var(--space-12) var(--space-16);">
+      <p class="card-eyebrow">① Reason</p>
+      <p class="card-body" style="font-size:0.52em;">The LLM looks at the goal and decides the next step.</p>
+    </div>
+    <div class="concept-card primary" style="padding: var(--space-12) var(--space-16);">
+      <p class="card-eyebrow">② Act</p>
+      <p class="card-body" style="font-size:0.52em;">It calls a tool with structured arguments.</p>
+    </div>
+    <div class="concept-card success" style="padding: var(--space-12) var(--space-16);">
+      <p class="card-eyebrow">③ Observe</p>
+      <p class="card-body" style="font-size:0.52em;">It reads the result and loops back to reasoning.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 4 — What is ADK?
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>What is ADK?</h2>
+  <p style="font-size:0.7em; color:var(--color-neutral-600); margin: var(--space-12) 0 var(--space-20) 0;">
+    <strong style="color:var(--color-prime-500);">Agent Development Kit</strong> — Google's open-source framework
+    for building agents.
+  </p>
+  <div class="cols-3" style="margin-top: var(--space-12);">
+    <div class="concept-card prime">
+      <p class="card-eyebrow">Code-first</p>
+      <p class="card-title" style="font-size:0.55em;">Python, not no-code</p>
+      <p class="card-body">Define agents as Python classes. Versionable, testable, debuggable.</p>
+    </div>
+    <div class="concept-card primary">
+      <p class="card-eyebrow">Model-agnostic</p>
+      <p class="card-title" style="font-size:0.55em;">Gemini, but not only</p>
+      <p class="card-body">Optimized for Gemini, works with any LLM via standard providers.</p>
+    </div>
+    <div class="concept-card success">
+      <p class="card-eyebrow">Production-ready</p>
+      <p class="card-title" style="font-size:0.55em;">Local → Cloud</p>
+      <p class="card-body">Same code runs locally for dev and deploys to Agent Engine on Vertex AI.</p>
+    </div>
+  </div>
+  <div class="callout" style="margin-top: var(--space-24);">
+    📦 What you get: <strong>LlmAgent</strong>, <strong>Tools</strong>, <strong>Workflow agents</strong> (Sequential / Parallel / Loop), <strong>Sessions</strong>, <strong>Dev UI</strong>, <strong>Evaluation</strong>, and a deployment path.
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 5 — Anatomy of an LlmAgent
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>Anatomy of an <code>LlmAgent</code></h2>
+  <p style="font-size:0.65em; color:var(--color-neutral-600); margin: var(--space-8) 0 var(--space-16) 0;">
+    The building block. Five things define what your agent <em>is</em>.
+  </p>
+  <table class="concept-table" style="margin-top: var(--space-16);">
+    <thead>
+      <tr><th style="width:18%;">Field</th><th style="width:32%;">What it is</th><th>Why it matters</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="strong"><code>name</code></td>
+        <td>A unique identifier</td>
+        <td>Used in logs, traces, and when other agents call this one</td>
+      </tr>
+      <tr>
+        <td class="strong"><code>model</code></td>
+        <td>The LLM that powers it</td>
+        <td>Defines reasoning quality, latency, and cost</td>
+      </tr>
+      <tr>
+        <td class="strong"><code>instruction</code></td>
+        <td>The system prompt</td>
+        <td>The agent's "personality" and rules. Where most of your work happens</td>
+      </tr>
+      <tr>
+        <td class="strong"><code>description</code></td>
+        <td>One-line summary</td>
+        <td>Other agents read this to decide whether to delegate to you</td>
+      </tr>
+      <tr>
+        <td class="strong"><code>tools</code></td>
+        <td>Functions it can call</td>
+        <td>The agent's hands. Without tools, it can only talk</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 6 — Tools: what they are
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>Tools — the agent's hands</h2>
+  <p style="font-size:0.7em; color:var(--color-neutral-600); margin: var(--space-12) 0 var(--space-20) 0;">
+    A tool is anything the agent can <em>call</em>. ADK supports four kinds.
+  </p>
+  <div class="cols-3" style="margin-top: var(--space-12); grid-template-columns: 1fr 1fr 1fr 1fr; gap: var(--space-16);">
+    <div class="concept-card prime">
+      <p class="card-eyebrow">① Function</p>
+      <p class="card-title" style="font-size:0.55em;">Python function</p>
+      <p class="card-body">A typed Python function with a docstring. ADK turns it into a callable tool automatically.</p>
+      <p class="card-meta"><strong>Use for:</strong> Custom logic, internal APIs</p>
+    </div>
+    <div class="concept-card primary">
+      <p class="card-eyebrow">② OpenAPI</p>
+      <p class="card-title" style="font-size:0.55em;">REST API spec</p>
+      <p class="card-body">Pass an OpenAPI 3.0 spec. Every endpoint becomes a tool — zero glue code.</p>
+      <p class="card-meta"><strong>Use for:</strong> Existing REST APIs</p>
+    </div>
+    <div class="concept-card warning">
+      <p class="card-eyebrow">③ Built-in</p>
+      <p class="card-title" style="font-size:0.55em;">Google services</p>
+      <p class="card-body">Ready-made: Vertex AI Search (RAG), Google Search, BigQuery, Maps…</p>
+      <p class="card-meta"><strong>Use for:</strong> Google Cloud services</p>
+    </div>
+    <div class="concept-card success">
+      <p class="card-eyebrow">④ MCP</p>
+      <p class="card-title" style="font-size:0.55em;">Remote toolserver</p>
+      <p class="card-body">Connect to any MCP server (an open protocol for tools). One server → many tools.</p>
+      <p class="card-meta"><strong>Use for:</strong> Shared, language-agnostic tools</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 7 — When to use which tool
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>Which tool type should I use?</h2>
+  <table class="concept-table" style="margin-top: var(--space-16);">
+    <thead>
+      <tr>
+        <th>If you have…</th>
+        <th>Use</th>
+        <th>Why</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Custom Python logic, a DB query, an internal SDK</td>
+        <td class="strong"><code>Function Tool</code></td>
+        <td>Fastest path. Just write a function with type hints &amp; docstring.</td>
+      </tr>
+      <tr>
+        <td>A REST API with a published OpenAPI spec</td>
+        <td class="strong"><code>OpenAPIToolset</code></td>
+        <td>No tool code to write or maintain. Spec changes → tools update.</td>
+      </tr>
+      <tr>
+        <td>Need RAG over your docs, web search, BigQuery…</td>
+        <td class="strong"><code>VertexAiSearchTool</code><br>(Built-in)</td>
+        <td>Managed by Google. Auth, scaling, indexing — all handled.</td>
+      </tr>
+      <tr>
+        <td>Tools shared across teams, languages, or LLM frameworks</td>
+        <td class="strong"><code>MCPToolset</code></td>
+        <td>Standard protocol. Same MCP server works with ADK, LangChain, Claude…</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="callout primary" style="margin-top: var(--space-20);">
+    💡 Start with <strong>Function Tools</strong>. Move to OpenAPI / MCP only when you outgrow them.
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 8 — Multi-agent: why?
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>Multi-agent — why split?</h2>
+  <div class="cols" style="margin-top: var(--space-16);">
+    <div>
+      <p style="font-size:0.7em; color:var(--color-neutral-700); line-height: var(--font-lineheight-3);">
+        One huge prompt with 20 tools and 8 responsibilities <strong style="color:var(--color-primary-500);">fails badly</strong>.
+      </p>
+      <p style="font-size:0.65em; color:var(--color-neutral-600); margin-top: var(--space-12); line-height: var(--font-lineheight-3);">
+        Split into <strong>specialists</strong>: each agent has a focused instruction, a small toolbox, and a clear job.
+      </p>
+      <ul style="margin-top: var(--space-16);">
+        <li><strong>Focus</strong> &nbsp;— each agent does one thing well</li>
+        <li><strong>Reuse</strong> &nbsp;— compose agents into different pipelines</li>
+        <li><strong>Debug</strong> &nbsp;— a failure is localized to one specialist</li>
+        <li><strong>Iterate</strong> &nbsp;— change one agent without breaking others</li>
+      </ul>
+    </div>
+    <div>
+      <div class="flow" style="flex-direction:column; gap: var(--space-12);">
+        <div class="flow-node primary" style="min-width:240px;">
+          ❌ Monolith Agent<br>
+          <small>20 tools · 800-line prompt · jack of all trades</small>
+        </div>
+        <div class="flow-arrow" style="transform: rotate(90deg);">→</div>
+        <div style="display:flex; gap:var(--space-8);">
+          <div class="flow-node">Writer</div>
+          <div class="flow-node">Reviewer</div>
+          <div class="flow-node">Refactorer</div>
+        </div>
+        <div style="font-size:0.5em; color:var(--color-success-700); font-weight: var(--font-weight-3);">
+          ✓ Three small specialists working together
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 9 — Workflow agent patterns
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>Workflow patterns</h2>
+  <p style="font-size:0.65em; color:var(--color-neutral-600); margin: var(--space-8) 0 var(--space-20) 0;">
+    Three orchestrators ADK gives you out of the box.
+  </p>
+  <div class="cols-3" style="gap: var(--space-20);">
+    <!-- Sequential -->
+    <div class="concept-card prime">
+      <p class="card-eyebrow">SequentialAgent</p>
+      <p class="card-title" style="font-size:0.55em;">One after another</p>
+      <div class="flow" style="margin: var(--space-12) 0; gap: 4px;">
+        <div class="flow-node" style="min-width:auto; padding: 6px 10px; font-size:0.42em;">A</div>
+        <div class="flow-arrow" style="font-size:0.5em;">→</div>
+        <div class="flow-node" style="min-width:auto; padding: 6px 10px; font-size:0.42em;">B</div>
+        <div class="flow-arrow" style="font-size:0.5em;">→</div>
+        <div class="flow-node" style="min-width:auto; padding: 6px 10px; font-size:0.42em;">C</div>
+      </div>
+      <p class="card-body">Each step's output feeds the next. Predictable order.</p>
+      <p class="card-meta"><strong>For:</strong> Pipelines (write → review → refactor)</p>
+    </div>
+    <!-- Parallel -->
+    <div class="concept-card primary">
+      <p class="card-eyebrow">ParallelAgent</p>
+      <p class="card-title" style="font-size:0.55em;">All at the same time</p>
+      <div class="flow" style="margin: var(--space-12) 0; flex-direction:column; gap: 2px;">
+        <div class="flow-node primary" style="min-width:auto; padding: 4px 10px; font-size:0.42em;">A</div>
+        <div class="flow-node primary" style="min-width:auto; padding: 4px 10px; font-size:0.42em;">B</div>
+        <div class="flow-node primary" style="min-width:auto; padding: 4px 10px; font-size:0.42em;">C</div>
+      </div>
+      <p class="card-body">Run independent agents concurrently. Combine the results later.</p>
+      <p class="card-meta"><strong>For:</strong> Multiple searches, fan-out</p>
+    </div>
+    <!-- Loop -->
+    <div class="concept-card success">
+      <p class="card-eyebrow">LoopAgent</p>
+      <p class="card-title" style="font-size:0.55em;">Repeat until done</p>
+      <div class="flow" style="margin: var(--space-12) 0; gap: 4px;">
+        <div class="flow-node success" style="min-width:auto; padding: 6px 10px; font-size:0.42em;">A</div>
+        <div class="flow-arrow" style="font-size:0.5em;">↻</div>
+        <div class="flow-node success" style="min-width:auto; padding: 6px 10px; font-size:0.42em;">A</div>
+        <div class="flow-arrow" style="font-size:0.5em;">↻</div>
+      </div>
+      <p class="card-body">Iterate until a condition is met or max iterations.</p>
+      <p class="card-meta"><strong>For:</strong> Refine, retry, polish</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 10 — State passing
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>How agents talk to each other</h2>
+  <p style="font-size:0.65em; color:var(--color-neutral-600); margin: var(--space-8) 0 var(--space-16) 0;">
+    Agents in a workflow share a <strong>session state</strong> — a key-value store.
+  </p>
+  <div class="flow" style="margin-top: var(--space-24); gap: var(--space-12);">
+    <div class="flow-node filled-prime" style="min-width: 160px;">
+      Agent A<br>
+      <small>output_key=<br>"generated_code"</small>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node" style="min-width: 200px; border-style: dashed;">
+      Session State<br>
+      <small>{ generated_code: "…" }</small>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node filled-primary" style="min-width: 160px;">
+      Agent B<br>
+      <small>reads<br>{generated_code}<br>in prompt</small>
+    </div>
+  </div>
+  <div class="cols" style="margin-top: var(--space-24);">
+    <div class="callout primary">
+      <strong>Write</strong> &nbsp;— set <code>output_key="my_key"</code>. Agent's output is saved to <code>state["my_key"]</code>.
+    </div>
+    <div class="callout success">
+      <strong>Read</strong> &nbsp;— reference <code>{my_key}</code> in another agent's instruction. ADK injects the value at runtime.
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 11 — Local vs A2A
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>Local sub-agent or A2A?</h2>
+  <p style="font-size:0.65em; color:var(--color-neutral-600); margin: var(--space-8) 0 var(--space-20) 0;">
+    Two ways to connect agents. Pick by asking yourself…
+  </p>
+  <div class="tree">
+    <div class="tree-question">Is the other agent owned by my team and in my codebase?</div>
+    <div class="tree-branches">
+      <div class="tree-branch">
+        <div class="tree-edge">Yes →</div>
+        <div class="tree-leaf success">
+          <strong>Local sub-agent</strong>
+          Same process, in-memory call. Fast, simple, no network.
+        </div>
+        <div style="font-size:0.45em; color:var(--color-neutral-600); margin-top: var(--space-8); text-align:center; max-width: 280px;">
+          Use <code>sub_agents=[...]</code> or workflow agents.
+        </div>
+      </div>
+      <div class="tree-branch">
+        <div class="tree-edge">No →</div>
+        <div class="tree-leaf primary">
+          <strong>A2A (Agent-to-Agent)</strong>
+          Separate service over HTTP. Different team, language, or framework.
+        </div>
+        <div style="font-size:0.45em; color:var(--color-neutral-600); margin-top: var(--space-8); text-align:center; max-width: 280px;">
+          Use <code>RemoteA2aAgent</code> + agent-card URL.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="callout info" style="margin-top: var(--space-20); font-size:0.62em;">
+    🤝 <strong>A2A</strong> is an open protocol. Any framework that speaks A2A can call your agent — and vice versa.
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 12 — From local to production
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>From your laptop to production</h2>
+  <p style="font-size:0.65em; color:var(--color-neutral-600); margin: var(--space-8) 0 var(--space-20) 0;">
+    The same agent code runs everywhere. ADK gives you a deployment path.
+  </p>
+  <div class="flow" style="margin-top: var(--space-24); gap: var(--space-12);">
+    <div class="flow-node" style="min-width: 160px;">
+      <strong>Local Dev</strong><br>
+      <small>adk web<br>adk run</small>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node primary" style="min-width: 160px;">
+      <strong>Agent Engine</strong><br>
+      <small>Managed runtime on<br>Vertex AI</small>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-node filled-prime" style="min-width: 160px;">
+      <strong>Gemini Enterprise</strong><br>
+      <small>End-user interface<br>across your org</small>
+    </div>
+  </div>
+  <div class="cols-3" style="margin-top: var(--space-24);">
+    <div class="concept-card">
+      <p class="card-eyebrow">Build</p>
+      <p class="card-body" style="font-size:0.55em;">Iterate fast with the Dev UI. See every trace, every tool call, every token.</p>
+    </div>
+    <div class="concept-card primary">
+      <p class="card-eyebrow">Deploy</p>
+      <p class="card-body" style="font-size:0.55em;">One command pushes your agent to Vertex AI. Sessions, scaling, telemetry — managed.</p>
+    </div>
+    <div class="concept-card prime">
+      <p class="card-eyebrow">Distribute</p>
+      <p class="card-body" style="font-size:0.55em;">Register the agent in Gemini Enterprise. Users discover &amp; chat with it from one UI.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 13 — Mental model recap
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>Mental model</h2>
+  <p style="font-size:0.65em; color:var(--color-neutral-600); margin: var(--space-8) 0 var(--space-16) 0;">
+    Six ideas. That's the whole foundation.
+  </p>
+  <table class="concept-table" style="margin-top: var(--space-12); font-size: 0.62em;">
+    <thead>
+      <tr>
+        <th style="width: 22%;">Concept</th>
+        <th style="width: 26%;">In one sentence</th>
+        <th>Remember when…</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="strong">Agent</td>
+        <td>An LLM that reasons and calls tools in a loop.</td>
+        <td>You want autonomy, not just an answer.</td>
+      </tr>
+      <tr>
+        <td class="strong">LlmAgent</td>
+        <td>ADK's primitive — model + instruction + tools.</td>
+        <td>You're defining what an agent <em>is</em>.</td>
+      </tr>
+      <tr>
+        <td class="strong">Tool</td>
+        <td>Something the agent can call: function, API, MCP server.</td>
+        <td>The agent needs to <em>do</em>, not just talk.</td>
+      </tr>
+      <tr>
+        <td class="strong">Workflow agent</td>
+        <td>Orchestrator: Sequential / Parallel / Loop.</td>
+        <td>You have multiple agents working together.</td>
+      </tr>
+      <tr>
+        <td class="strong">Session state</td>
+        <td>Key-value store shared across agents in a workflow.</td>
+        <td>One agent must read another's output.</td>
+      </tr>
+      <tr>
+        <td class="strong">Agent Engine</td>
+        <td>Managed runtime on Vertex AI for production.</td>
+        <td>You're done prototyping and want to deploy.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 14 — Closing
+══════════════════════════════════════════════════ -->
+<section>
+  <div style="display:flex; flex-direction:column; justify-content:center; height:100%;">
+    <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+    <p class="cover-eyebrow">Concepts → Code</p>
+    <h1 style="font-size: 2em; margin-bottom: var(--space-20);">Now let's build.</h1>
+    <p style="font-size: 0.75em; color: var(--color-neutral-600); line-height: var(--font-lineheight-3); max-width: 720px;">
+      Each concept on the previous slides maps to a module in the repo.<br>
+      Pick one and run it with <code>adk web</code>.
+    </p>
+    <div style="margin-top: var(--space-32); display:flex; gap: var(--space-8); flex-wrap: wrap;">
+      <span class="tag primary">coding_agent → LlmAgent</span>
+      <span class="tag primary">weather_agent → Function tool</span>
+      <span class="tag">petstore_agent → OpenAPI</span>
+      <span class="tag success">multi_agents → SequentialAgent</span>
+    </div>
+    <p style="font-size: 0.5em; color: var(--color-neutral-500); margin-top: var(--space-32); font-family: 'JetBrains Mono', monospace;">
+      → Open <strong>slides/index.html</strong> for the hands-on deck.
+    </p>
+  </div>
+</section>
+
+</div><!-- /.slides -->
+</div><!-- /.reveal -->
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    transition: 'slide',
+    transitionSpeed: 'fast',
+    controls: true,
+    progress: true,
+    center: false,
+    width: 1280,
+    height: 720,
+    margin: 0,
+    plugins: [RevealHighlight, RevealNotes],
+  });
+</script>
+</body>
+</html>
