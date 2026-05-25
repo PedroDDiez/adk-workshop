@@ -239,18 +239,21 @@ Two Reveal.js decks (no build step needed). Both share the same DS styles via `s
 
 ### 🌐 Live
 
+**👉 [adk-workshop.surge.sh](https://adk-workshop.surge.sh)** — landing page with links to both decks.
+
 | Deck | URL | Purpose |
 |---|---|---|
 | **Concepts** | [adk-workshop.surge.sh/concepts.html](https://adk-workshop.surge.sh/concepts.html) | **Didactic** — what an agent is, the agent loop, tool types, workflow patterns, decision trees. Use this to introduce ADK conceptually. |
-| **Hands-on** | [adk-workshop.surge.sh/index.html](https://adk-workshop.surge.sh/index.html) | **Hands-on** — one slide per module with code snippets. Use this while attendees work through the exercises. |
+| **Hands-on** | [adk-workshop.surge.sh/handson.html](https://adk-workshop.surge.sh/handson.html) | **Hands-on** — one slide per module with code snippets. Use this while attendees work through the exercises. |
 
 ### 💻 Run locally
 
 ```bash
 # From the repo root:
 python -m http.server 8080
+# → http://localhost:8080/slides/           (landing / index)
 # → http://localhost:8080/slides/concepts.html
-# → http://localhost:8080/slides/index.html
+# → http://localhost:8080/slides/handson.html
 ```
 
 > **Note:** `adk web` uses port 8000, so use a different port (8080) for the slides server to avoid conflicts.

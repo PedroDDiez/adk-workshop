@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google ADK Workshop</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/atom-one-dark.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=HK+Grotesk:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 1 — Cover
+══════════════════════════════════════════════════ -->
+<section>
+  <div style="display:flex; flex-direction:column; justify-content:center; height:100%;">
+    <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+    <p class="cover-eyebrow">Hands-on workshop</p>
+    <h1 class="cover-title">Building Agents<br>with Google ADK</h1>
+    <p class="cover-subtitle">
+      Agent Development Kit &nbsp;·&nbsp; Gemini &nbsp;·&nbsp; Vertex AI<br>
+      <span style="margin-top:6px; display:inline-block;">
+        <code style="background:var(--color-primary-50); color:var(--color-primary-700); padding:3px 8px; border-radius:var(--radius-4); font-size:0.9em;">google-adk == 1.25.0</code>
+      </span>
+    </p>
+  </div>
+  <div class="slide-footer">slides/handson.html</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 2 — Agenda
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>Agenda</h2>
+  <div class="cols" style="margin-top:20px;">
+    <div>
+      <ul>
+        <li><strong>Setup</strong> &nbsp;— environment &amp; ADK install</li>
+        <li><strong>Module 1</strong> &nbsp;— <code>coding_agent</code></li>
+        <li><strong>Module 2</strong> &nbsp;— <code>weather_agent</code></li>
+        <li><strong>Module 3</strong> &nbsp;— <code>petstore_agent</code></li>
+        <li><strong>Module 4</strong> &nbsp;— <code>multi_agents</code></li>
+      </ul>
+    </div>
+    <div>
+      <ul class="prime">
+        <li>Basic <code>LlmAgent</code></li>
+        <li>Python functions as tools</li>
+        <li>OpenAPI-generated tools</li>
+        <li>Multi-agent pipelines</li>
+        <li>State sharing between agents</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout primary" style="margin-top:28px;">
+    💡 Every module lives in its own folder. Run <code>adk web</code> and select the agent from the dropdown.
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 3 — Setup
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>Setup</h2>
+  <div class="cols wide-right" style="margin-top:16px; gap:24px;">
+    <div>
+      <ol class="steps">
+        <li>Authenticate with Google Cloud</li>
+        <li>Create a Python virtual env</li>
+        <li>Install ADK</li>
+        <li>Fill in <code>.env</code> for each module</li>
+        <li>Launch the Dev UI</li>
+      </ol>
+    </div>
+    <div>
+      <pre><code class="language-bash">gcloud auth login
+gcloud config set project studious-osprey-493310-r4
+gcloud auth application-default login
+
+python -m venv .venv
+source .venv/bin/activate
+
+pip install "google-adk[eval,a2a]==1.25.0"
+
+# .env (every module)
+# GOOGLE_GENAI_USE_VERTEXAI=TRUE
+# GOOGLE_CLOUD_LOCATION=global
+# GOOGLE_CLOUD_PROJECT=studious-osprey-493310-r4
+
+adk web</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 4 — Module 1: coding_agent
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <span class="module-badge prime">Module 1</span>
+  <h2><code>coding_agent</code> — Basic LlmAgent</h2>
+  <div class="cols wide-right" style="margin-top:12px;">
+    <div>
+      <ul>
+        <li>Define an agent with <code>LlmAgent</code></li>
+        <li>Set <code>model</code>, <code>name</code>, <code>instruction</code></li>
+        <li>No tools — pure LLM reasoning</li>
+        <li>Explore <strong>Dev UI</strong> traces &amp; sessions</li>
+      </ul>
+      <div class="callout success" style="margin-top:20px;">
+        Try: <em>"Write a calculator that can only make sums"</em>
+      </div>
+    </div>
+    <div>
+      <pre><code class="language-python">from google.adk.agents import LlmAgent
+
+GEMINI_MODEL = "gemini-3-flash-preview"
+
+root_agent = LlmAgent(
+    name="CodeWriterAgent",
+    model=GEMINI_MODEL,
+    instruction="""You are a Python Code Generator.
+Write Python code that fulfills the requirement.
+Output *only* the code block.
+""",
+    description="Writes Python code from a spec.",
+)</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 5 — Module 2: weather_agent
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <span class="module-badge primary">Module 2</span>
+  <h2><code>weather_agent</code> — Function Tools</h2>
+  <div class="cols wide-right" style="margin-top:12px;">
+    <div>
+      <ul class="primary">
+        <li>Any Python function → tool</li>
+        <li>ADK reads the <strong>docstring</strong> to understand the tool</li>
+        <li>Agent decides <em>when</em> to call it</li>
+        <li>Type hints are required</li>
+      </ul>
+      <div class="callout success" style="margin-top:20px;">
+        Try: <em>"What is the weather in Tokyo?"</em><br>
+        Then ask about a city not in the tool.
+      </div>
+    </div>
+    <div>
+      <pre><code class="language-python">def get_weather(city: str) -> str:
+    """Gets the weather for a given city.
+
+    Args:
+        city: The city to get weather for.
+    Returns:
+        The weather forecast.
+    """
+    if "tokyo" in city.lower():
+        return "75°F and sunny."
+    elif "london" in city.lower():
+        return "60°F and cloudy."
+    return f"No data for {city}."
+
+root_agent = LlmAgent(
+    name="weather_agent",
+    model=GEMINI_MODEL,
+    instruction="Use get_weather to answer questions.",
+    tools=[get_weather],   # ← register the tool
+)</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 6 — Module 3: petstore_agent
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <span class="module-badge warning">Module 3</span>
+  <h2><code>petstore_agent</code> — OpenAPI Tools</h2>
+  <div class="cols wide-right" style="margin-top:12px;">
+    <div>
+      <ul class="warning">
+        <li>Pass an OpenAPI 3.0 spec string</li>
+        <li>ADK auto-generates one tool per <code>operationId</code></li>
+        <li>No manual tool code needed</li>
+        <li>Works with any REST API</li>
+      </ul>
+      <div class="callout success" style="margin-top:20px;">
+        Try: <em>"Show me the available pets"</em><br>
+        <em>"Add a dog named Dukey"</em>
+      </div>
+    </div>
+    <div>
+      <pre><code class="language-python">from google.adk.tools.openapi_tool\
+  .openapi_spec_parser.openapi_toolset \
+  import OpenAPIToolset
+
+petstore_toolset = OpenAPIToolset(
+    spec_str=openapi_spec_string,  # JSON string
+    spec_str_type="json",
+)
+
+root_agent = LlmAgent(
+    name="PetStoreAgent",
+    model=GEMINI_MODEL,
+    tools=[petstore_toolset],  # ← toolset, not a fn
+    instruction="""You are a Pet Store assistant.
+Use the available tools to help users.""",
+)</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 7 — Module 4: multi_agents
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <span class="module-badge success">Module 4</span>
+  <h2><code>multi_agents</code> — Sequential Pipeline</h2>
+  <div class="cols wide-right" style="margin-top:12px;">
+    <div>
+      <ul class="success">
+        <li><code>SequentialAgent</code> runs agents in order</li>
+        <li><code>output_key</code> saves output to session state</li>
+        <li>Next agent reads state via <code>{'{key}'}</code> in instruction</li>
+      </ul>
+      <br>
+      <div class="pipeline-step">
+        <strong>Pipeline:</strong><br>
+        ① CodeWriter → <code>state['generated_code']</code><br>
+        ② CodeReviewer → <code>state['review_comments']</code><br>
+        ③ CodeRefactorer → <code>state['refactored_code']</code>
+      </div>
+      <div class="callout success" style="margin-top:14px;">
+        Try: <em>"Write a function to calculate Fibonacci"</em>
+      </div>
+    </div>
+    <div>
+      <pre><code class="language-python">from google.adk.agents import LlmAgent, SequentialAgent
+
+code_writer = LlmAgent(
+    name="CodeWriterAgent", model=GEMINI_MODEL,
+    instruction="Write Python code for: ...",
+    output_key="generated_code",  # → saved to state
+)
+
+code_reviewer = LlmAgent(
+    name="CodeReviewerAgent", model=GEMINI_MODEL,
+    instruction="""Review this code:
+    {generated_code}   # ← read from state
+    """,
+    output_key="review_comments",
+)
+
+code_refactorer = LlmAgent(
+    name="CodeRefactorerAgent", model=GEMINI_MODEL,
+    instruction="""Refactor using:
+    Code: {generated_code}
+    Review: {review_comments}
+    """,
+    output_key="refactored_code",
+)
+
+root_agent = SequentialAgent(
+    name="CodePipelineAgent",
+    sub_agents=[code_writer, code_reviewer, code_refactorer],
+)</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 8 — Concepts recap
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>Key Concepts Recap</h2>
+  <table class="concept-table" style="margin-top:20px;">
+    <thead>
+      <tr><th>Concept</th><th>Module</th><th>What it does</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>LlmAgent</code></td>
+        <td>All</td>
+        <td>Core agent — model + instruction + optional tools</td>
+      </tr>
+      <tr>
+        <td>Function tool</td>
+        <td>2</td>
+        <td>Any typed Python function becomes a callable tool</td>
+      </tr>
+      <tr>
+        <td><code>OpenAPIToolset</code></td>
+        <td>3</td>
+        <td>Auto-generates tools from an OpenAPI 3.0 spec</td>
+      </tr>
+      <tr>
+        <td><code>SequentialAgent</code></td>
+        <td>4</td>
+        <td>Runs sub-agents in a fixed order</td>
+      </tr>
+      <tr>
+        <td><code>output_key</code></td>
+        <td>4</td>
+        <td>Saves agent output to session state for the next agent</td>
+      </tr>
+      <tr>
+        <td><code>adk web</code></td>
+        <td>All</td>
+        <td>Dev UI with traces, sessions, and evaluation</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 9 — What's next
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>What's Next</h2>
+  <p style="font-size:0.7em; color:var(--color-neutral-600); margin-bottom:20px;">Beyond this repo — full workshop topics:</p>
+  <div class="cols" style="gap:20px;">
+    <ul>
+      <li><strong>Built-in tools</strong> &nbsp;— <code>VertexAISearchTool</code> for RAG</li>
+      <li><strong>MCP tools</strong> &nbsp;— connect to a remote MCP server</li>
+      <li><strong>A2A protocol</strong> &nbsp;— agents communicating over the network</li>
+    </ul>
+    <ul class="prime">
+      <li><strong>ParallelAgent</strong> &nbsp;— run agents concurrently</li>
+      <li><strong>Agent Engine</strong> &nbsp;— deploy to Vertex AI production</li>
+      <li><strong>Gemini Enterprise</strong> &nbsp;— expose agents to end users</li>
+    </ul>
+  </div>
+  <div class="callout" style="margin-top:28px; font-size:0.68em;">
+    📖 Full workshop: <strong>github.com/JHernandezElena/agentdev-gcp-workshop</strong>
+    &nbsp;·&nbsp;
+    📚 Docs: <strong>google.github.io/adk-docs</strong>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 10 — Thank you
+══════════════════════════════════════════════════ -->
+<section>
+  <div style="display:flex; flex-direction:column; justify-content:center; height:100%;">
+    <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+    <h1 style="font-size:2em; margin-bottom:16px;">Let's build agents 🚀</h1>
+    <p style="font-size:0.72em; color:var(--color-neutral-600);">
+      Run the dev server and start with Module 1:
+    </p>
+    <pre style="width:60%; font-size:0.55em; margin-top:12px;"><code class="language-bash">source .venv/bin/activate
+adk web
+# → open http://localhost:8000
+# → select coding_agent</code></pre>
+    <div style="margin-top:32px; display:flex; gap:12px; flex-wrap:wrap;">
+      <span class="tag">google-adk 1.25</span>
+      <span class="tag">gemini-3-flash-preview</span>
+      <span class="tag">Vertex AI</span>
+      <span class="tag">LlmAgent</span>
+      <span class="tag">SequentialAgent</span>
+      <span class="tag">OpenAPIToolset</span>
+    </div>
+  </div>
+</section>
+
+</div><!-- /.slides -->
+</div><!-- /.reveal -->
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    transition: 'slide',
+    transitionSpeed: 'fast',
+    controls: true,
+    progress: true,
+    center: false,
+    width: 1280,
+    height: 720,
+    margin: 0,
+    plugins: [RevealHighlight, RevealNotes],
+    highlight: {
+      highlightOnLoad: true,
+    },
+  });
+</script>
+</body>
+</html>
