@@ -237,10 +237,14 @@ See the [full workshop repo](https://github.com/JHernandezElena/agentdev-gcp-wor
 
 Two Reveal.js decks (no build step needed). Both share the same DS styles via `slides/styles.css`.
 
-| Deck | Purpose |
-|---|---|
-| `slides/concepts.html` | **Didactic** — what an agent is, the agent loop, tool types, workflow patterns, decision trees. Use this to introduce ADK conceptually. |
-| `slides/index.html` | **Hands-on** — one slide per module with code snippets. Use this while attendees work through the exercises. |
+### 🌐 Live
+
+| Deck | URL | Purpose |
+|---|---|---|
+| **Concepts** | [adk-workshop.surge.sh/concepts.html](https://adk-workshop.surge.sh/concepts.html) | **Didactic** — what an agent is, the agent loop, tool types, workflow patterns, decision trees. Use this to introduce ADK conceptually. |
+| **Hands-on** | [adk-workshop.surge.sh/index.html](https://adk-workshop.surge.sh/index.html) | **Hands-on** — one slide per module with code snippets. Use this while attendees work through the exercises. |
+
+### 💻 Run locally
 
 ```bash
 # From the repo root:
@@ -250,6 +254,12 @@ python -m http.server 8080
 ```
 
 > **Note:** `adk web` uses port 8000, so use a different port (8080) for the slides server to avoid conflicts.
+
+### 🚀 Redeploy after edits
+
+```bash
+cd slides && surge . adk-workshop.surge.sh
+```
 
 ---
 
