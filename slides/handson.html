@@ -68,7 +68,71 @@
 </section>
 
 <!-- ═══════════════════════════════════════════════
-     SLIDE 3 — Setup
+     SLIDE 3 — Clone the repo
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>Clone the repo</h2>
+  <div class="cols wide-right" style="margin-top:16px; gap:24px;">
+    <div>
+      <ul>
+        <li>All modules &amp; solutions live in one repo</li>
+        <li>Each agent has its own folder</li>
+        <li>Clone it before anything else</li>
+      </ul>
+      <div class="callout primary" style="margin-top:20px;">
+        🔗 <code>github.com/carlosvillu/adk-workshop</code>
+      </div>
+    </div>
+    <div>
+      <pre><code class="language-bash">git clone https://github.com/carlosvillu/adk-workshop.git
+cd adk-workshop</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 4 — Install the gcloud CLI
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>Install the <code>gcloud</code> CLI</h2>
+  <div class="cols wide-right" style="margin-top:16px; gap:24px;">
+    <div>
+      <ul>
+        <li>The Google Cloud SDK ships the <code>gcloud</code> command</li>
+        <li>Needed for auth &amp; project setup in the next step</li>
+        <li>After install, run <code>gcloud init</code></li>
+      </ul>
+      <div class="callout primary" style="margin-top:20px;">
+        📖 Full guide: <code>cloud.google.com/sdk/docs/install</code>
+      </div>
+    </div>
+    <div>
+      <pre><code class="language-bash"># macOS (Apple silicon)
+curl -O https://dl.google.com/dl/cloudsdk/channels/rapid/downloads/\
+google-cloud-cli-darwin-arm.tar.gz
+tar -xf google-cloud-cli-darwin-arm.tar.gz
+./google-cloud-sdk/install.sh
+
+# Debian / Ubuntu
+sudo apt-get install apt-transport-https ca-certificates gnupg
+curl https://packages.cloud.google.com/apt/doc/apt-key.gpg \
+  | sudo gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg
+echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] \
+https://packages.cloud.google.com/apt cloud-sdk main" \
+  | sudo tee -a /etc/apt/sources.list.d/google-cloud-sdk.list
+sudo apt-get update && sudo apt-get install google-cloud-cli
+
+# Windows: download & run GoogleCloudSDKInstaller.exe
+
+gcloud init</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 5 — Setup
 ══════════════════════════════════════════════════ -->
 <section>
   <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
@@ -88,7 +152,7 @@
 gcloud config set project studious-osprey-493310-r4
 gcloud auth application-default login
 
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 
 pip install "google-adk[eval,a2a]==1.25.0"
