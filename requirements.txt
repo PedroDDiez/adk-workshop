@@ -1,0 +1,2 @@
+google-adk[eval,a2a]==1.25.0
+google-cloud-aiplatform[agent_engines,adk]==1.137.0
