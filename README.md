@@ -27,8 +27,7 @@ A hands-on workshop for building AI agents with [Google Agent Development Kit (A
 python -m venv .venv
 source .venv/bin/activate  # Windows: .venv\Scripts\activate
 
-pip install "google-adk[eval,a2a]==1.25.0"
-pip install "google-cloud-aiplatform[agent_engines,adk]==1.137.0"
+pip install -r requirements.txt
 ```
 
 ### 2. Configure each module's `.env`
