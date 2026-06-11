@@ -64,7 +64,7 @@
     /* ── Deck cards grid ── */
     .deck-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: var(--space-24);
       margin-bottom: var(--space-32);
     }
@@ -185,8 +185,8 @@
     <p class="landing-eyebrow">Workshop slides</p>
     <h1 class="landing-title">Google ADK<br />Workshop</h1>
     <p class="landing-subtitle">
-      Two decks to learn the Agent Development Kit — start with the concepts,
-      then dive into the code.
+      Three decks to learn the Agent Development Kit — start with the concepts,
+      build the four agents, then take one to production with RAG &amp; deploy.
     </p>
   </header>
 
@@ -226,6 +226,25 @@
       </div>
       <span class="deck-cta">
         Open the hands-on deck
+        <span class="arrow">→</span>
+      </span>
+    </a>
+
+    <!-- Hands-on 2 deck: RAG & Deploy -->
+    <a class="deck-card handson" href="handson-2.html">
+      <p class="deck-eyebrow">③ Hands-on · Part 2</p>
+      <h2 class="deck-title">RAG &amp; Deploy</h2>
+      <p class="deck-description">
+        Give an agent a knowledge base with Vertex AI Search, combine it with
+        web search, then deploy to Agent Engine and expose it in Gemini Enterprise.
+      </p>
+      <div class="deck-meta">
+        <span class="tag prime">18 slides</span>
+        <span class="tag prime">RAG + deploy</span>
+        <span class="tag prime">4 parts</span>
+      </div>
+      <span class="deck-cta">
+        Open the RAG &amp; deploy deck
         <span class="arrow">→</span>
       </span>
     </a>

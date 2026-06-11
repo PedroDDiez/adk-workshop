@@ -5,18 +5,11 @@ A hands-on workshop for building AI agents with [Google Agent Development Kit (A
 ## Prerequisites
 
 - **Python 3.10+** installed locally
-- **Google Cloud account** with billing enabled
-- **APIs enabled** in your project:
-  ```bash
-  gcloud services enable aiplatform.googleapis.com
-  gcloud services enable discoveryengine.googleapis.com
-  ```
 - **Authentication** configured:
   ```bash
   gcloud auth login
   gcloud config set project studious-osprey-493310-r4
   gcloud auth application-default login
-  gcloud auth application-default set-quota-project studious-osprey-493310-r4
   ```
 
 ## Setup
