@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google ADK Workshop 2 — RAG & Deploy</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/atom-one-dark.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=HK+Grotesk:wght@300;400;500;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 1 — Cover
+══════════════════════════════════════════════════ -->
+<section>
+  <div style="display:flex; flex-direction:column; justify-content:center; height:100%;">
+    <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+    <p class="cover-eyebrow">Hands-on workshop · Part 2</p>
+    <h1 class="cover-title">RAG &amp; Deploy<br>to the Cloud</h1>
+    <p class="cover-subtitle">
+      Vertex AI Search &nbsp;·&nbsp; Agent Engine &nbsp;·&nbsp; Gemini Enterprise<br>
+      <span style="margin-top:6px; display:inline-block;">
+        <code style="background:var(--color-primary-50); color:var(--color-primary-700); padding:3px 8px; border-radius:var(--radius-4); font-size:0.9em;">google-adk == 1.25.0</code>
+      </span>
+    </p>
+  </div>
+  <div class="slide-footer">slides/handson-2.html</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 2 — Where we left off
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>Where we left off</h2>
+  <div class="cols" style="margin-top:20px;">
+    <div>
+      <p style="font-size:0.7em; color:var(--color-neutral-600); margin:0 0 10px;">Workshop 1 — the basics</p>
+      <ul>
+        <li>Install ADK &amp; first <code>LlmAgent</code></li>
+        <li>Python functions as tools</li>
+        <li>OpenAPI-generated tools</li>
+        <li>Multi-agent pipelines</li>
+      </ul>
+    </div>
+    <div>
+      <p style="font-size:0.7em; color:var(--color-prime-600); margin:0 0 10px;">Workshop 2 — today</p>
+      <ul class="prime">
+        <li>Give an agent a <strong>knowledge base</strong> (RAG)</li>
+        <li>Combine RAG + <strong>web search</strong> in a multi-agent</li>
+        <li><strong>Deploy</strong> it to production on the Cloud</li>
+        <li>Expose it to end users</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout primary" style="margin-top:28px;">
+    💡 Everything runs on <strong>your own GCP project</strong>. The agent stops being a local script and becomes a real service.
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 3 — Agenda
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>Agenda</h2>
+  <div class="cols" style="margin-top:20px;">
+    <div>
+      <ol class="steps">
+        <li><strong>Part A</strong> — a simple RAG agent (one knowledge source)</li>
+        <li><strong>Part B</strong> — a complex multi-agent (RAG + Google Search)</li>
+        <li><strong>Part C</strong> — deploy to Agent Engine</li>
+        <li><strong>Part D</strong> — expose in Gemini Enterprise</li>
+      </ol>
+    </div>
+    <div>
+      <ul class="prime">
+        <li><code>VertexAiSearchTool</code></li>
+        <li><code>ParallelAgent</code> + supervisor</li>
+        <li><code>agent_engines.create()</code></li>
+        <li>Custom agent via Agent Engine</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout warning" style="margin-top:24px;">
+    🔗 Dependency chain: <strong>data store → RAG agent → multi-agent → deploy → expose</strong>. Each part builds on the previous one.
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 4 — Mental model: what is RAG
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>What is RAG?</h2>
+  <p style="font-size:0.7em; color:var(--color-neutral-600); margin-bottom:16px;">Retrieval-Augmented Generation — let the model answer from <em>your</em> documents, not just its training data.</p>
+  <div class="pipeline-step" style="font-size:0.82em;">
+    <strong>The loop:</strong><br>
+    ① User asks a question<br>
+    ② Agent <strong>retrieves</strong> relevant chunks from a data store (Vertex AI Search)<br>
+    ③ Model <strong>generates</strong> an answer grounded in those chunks — with citations
+  </div>
+  <div class="cols" style="margin-top:24px; gap:24px;">
+    <div class="callout success">
+      ✅ Up-to-date, private &amp; citable answers
+    </div>
+    <div class="callout primary">
+      💡 Vertex AI Search is an <strong>out-of-the-box RAG service</strong> — it handles parsing, chunking, embedding &amp; indexing for you.
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     PART A — RAG
+══════════════════════════════════════════════════ -->
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 5 — Part A: the dataset
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <span class="module-badge prime">Part A · Step 1</span>
+  <h2>Pick a knowledge base</h2>
+  <div class="cols wide-right" style="margin-top:12px;">
+    <div>
+      <ul>
+        <li>One coherent dataset — keep the demo honest</li>
+        <li>Suggested: <strong>Alphabet annual reports</strong> (10-K PDFs)</li>
+        <li>Unstructured docs: <code>PDF, HTML, TXT, DOCX, PPTX</code></li>
+        <li>Upload them to a <strong>GCS bucket</strong></li>
+      </ul>
+      <div class="callout warning" style="margin-top:18px;">
+        ⚠️ Demo questions must match the data. Don't ask about "sustainability" if you only loaded earnings reports.
+      </div>
+    </div>
+    <div>
+      <pre><code class="language-bash"># 1. create a bucket for the source docs
+gcloud storage buckets create \
+  gs://$PROJECT_ID-rag-docs \
+  --location=us-central1
+
+# 2. upload your PDFs
+gcloud storage cp ./reports/*.pdf \
+  gs://$PROJECT_ID-rag-docs/alphabet/</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 6 — Part A: create the data store
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <span class="module-badge prime">Part A · Step 2</span>
+  <h2>Create the data store</h2>
+  <p style="font-size:0.66em; color:var(--color-neutral-600); margin-bottom:10px;">Console → <strong>AI Applications</strong> → <strong>Data Stores</strong></p>
+  <div class="cols wide-right" style="margin-top:6px;">
+    <div>
+      <ol class="steps" style="font-size:0.82em;">
+        <li>Click <strong>Create data store</strong></li>
+        <li>Source: <strong>Cloud Storage</strong></li>
+        <li>Choose <strong>Folder</strong> → <strong>Browse</strong> your bucket</li>
+        <li>Data type: <strong>Unstructured documents</strong></li>
+        <li>Region: <code>global</code>, name it, <strong>Create</strong></li>
+      </ol>
+      <div class="callout primary" style="margin-top:14px; font-size:0.78em;">
+        ⏳ Indexing takes <strong>10–30 min</strong>. Start this <em>first</em>, then build the agent while it indexes.
+      </div>
+    </div>
+    <div>
+      <pre><code class="language-text">GCS pattern:
+  gs://&lt;bucket&gt;/alphabet/*.pdf   (recursive)
+
+After creation, in the data store
+details page note:
+  • Data Store ID   → DATASTORE_ID
+  • Location        → DATASTORE_LOCATION
+                      (e.g. global)</code></pre>
+      <div class="callout warning" style="margin-top:12px; font-size:0.74em;">
+        📖 Verify the exact click-path against the live console — the UI moves. Authoritative guide:
+        <code>cloud.google.com/generative-ai-app-builder/docs/create-data-store</code>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 7 — Part A: the RAG agent
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <span class="module-badge prime">Part A · Step 3</span>
+  <h2><code>alphabet_earnings_agent</code> — a RAG agent</h2>
+  <div class="cols wide-right" style="margin-top:12px;">
+    <div>
+      <ul class="prime">
+        <li><code>VertexAiSearchTool</code> is a <strong>built-in</strong> tool</li>
+        <li>Point it at the full data store path</li>
+        <li><code>output_key</code> → reused by the multi-agent later</li>
+        <li>Don't forget <code>__init__.py</code> (needed to deploy)</li>
+      </ul>
+      <div class="callout success" style="margin-top:16px;">
+        Try: <em>"What was YouTube's ad revenue in 2021?"</em>
+      </div>
+    </div>
+    <div>
+      <pre><code class="language-python">from google.adk.agents import LlmAgent
+from google.adk.tools import VertexAiSearchTool
+
+ds = (f"projects/{PROJECT_ID}/locations/"
+      f"{DATASTORE_LOCATION}/collections/"
+      f"default_collection/dataStores/{DATASTORE_ID}")
+
+vertex_search_tool = VertexAiSearchTool(data_store_id=ds)
+
+root_agent = LlmAgent(
+    name="alphabet_earnings_search_agent",
+    model=GEMINI_MODEL,
+    instruction="""Use the Vertex AI Search tool to
+answer questions. Output only what the tool returns.
+Always cite sources when available.""",
+    tools=[vertex_search_tool],
+    output_key="vertex_ai_search_results",
+)</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 8 — Part A: .env & run
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <span class="module-badge prime">Part A · Step 4</span>
+  <h2>Configure &amp; run locally</h2>
+  <div class="cols wide-right" style="margin-top:12px;">
+    <div>
+      <ul>
+        <li>Fill the data store coordinates in <code>.env</code></li>
+        <li>Run <code>adk web</code>, pick the agent</li>
+        <li>If answers are empty → indexing not finished, <em>or</em> question doesn't match the data</li>
+      </ul>
+      <div class="callout primary" style="margin-top:16px;">
+        ✅ Milestone A: a single agent answering from your own documents.
+      </div>
+    </div>
+    <div>
+      <pre><code class="language-bash"># alphabet_earnings_agent/.env
+GOOGLE_GENAI_USE_VERTEXAI=TRUE
+GOOGLE_CLOUD_PROJECT=YOUR_PROJECT_ID
+GOOGLE_CLOUD_LOCATION=global
+GEMINI_MODEL=gemini-3-flash-preview
+DATASTORE_PROJECT_ID=YOUR_PROJECT_ID
+DATASTORE_ID=YOUR_DATASTORE_ID
+DATASTORE_LOCATION=global
+
+adk web   # → select alphabet_earnings_agent</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     PART B — complex multi-agent
+══════════════════════════════════════════════════ -->
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 9 — Part B: architecture
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <span class="module-badge primary">Part B · Step 1</span>
+  <h2>From one agent to a system</h2>
+  <p style="font-size:0.7em; color:var(--color-neutral-600); margin-bottom:14px;">Two sources in parallel, then a supervisor that compares &amp; synthesizes.</p>
+  <div class="pipeline-step" style="font-size:0.8em;">
+    <strong>complex_multiagent</strong> &nbsp;=&nbsp; <code>SequentialAgent</code><br><br>
+    ① <code>ParallelAgent</code> runs <em>both at once</em>:<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;• Vertex AI Search (our RAG) → <code>{vertex_ai_search_results}</code><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;• Google Search (the open web) → <code>{google_search_results}</code><br>
+    ② <code>SupervisorAgent</code> reads both keys → one grounded answer
+  </div>
+  <div class="callout primary" style="margin-top:20px;">
+    💡 <code>ParallelAgent</code> = lower latency. <code>SequentialAgent</code> = the parallel step <em>then</em> the supervisor.
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 10 — Part B: the code
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <span class="module-badge primary">Part B · Step 2</span>
+  <h2>Wiring the multi-agent</h2>
+  <div class="cols wide-right" style="margin-top:12px;">
+    <div>
+      <ul class="primary">
+        <li>Reuse the RAG agent from Part A as a sub-agent</li>
+        <li>Add a Google Search agent (built-in <code>google_search</code>)</li>
+        <li>Supervisor reads <strong>both</strong> state keys</li>
+      </ul>
+      <div class="callout success" style="margin-top:16px;">
+        Try: <em>"How did YouTube's revenue evolve, and what's the latest news?"</em>
+      </div>
+    </div>
+    <div>
+      <pre><code class="language-python">from google.adk.agents import (
+    LlmAgent, ParallelAgent, SequentialAgent)
+from alphabet_earnings_agent.agent import root_agent as rag
+
+parallel = ParallelAgent(
+    name="ParallelResearch",
+    sub_agents=[rag, google_search_agent],
+)
+
+supervisor = LlmAgent(
+    name="SupervisorAgent", model=GEMINI_MODEL,
+    instruction="""Compare and synthesize:
+    Internal docs: {vertex_ai_search_results}
+    Web:           {google_search_results}""",
+)
+
+root_agent = SequentialAgent(
+    name="complex_multiagent",
+    sub_agents=[parallel, supervisor],
+)</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     PART C — deploy
+══════════════════════════════════════════════════ -->
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 11 — Part C: what is Agent Engine
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <span class="module-badge warning">Part C · Step 1</span>
+  <h2>Deploy to Vertex AI Agent Engine</h2>
+  <div class="cols wide-right" style="margin-top:12px;">
+    <div>
+      <ul class="warning">
+        <li>Managed runtime — Google handles scaling &amp; infra</li>
+        <li>Your agent becomes a <strong>reasoning engine</strong> resource</li>
+        <li>Built-in tracing &amp; sessions (OpenTelemetry)</li>
+      </ul>
+      <div class="callout warning" style="margin-top:16px;">
+        ⚠️ Use <code>us-central1</code> for everything deployable — Agent Engine is <strong>not</strong> in every region. Keep it consistent.
+      </div>
+    </div>
+    <div>
+      <pre><code class="language-bash"># staging bucket + APIs
+STAGING_BUCKET=adk-ae-staging-$(LC_ALL=C \
+  tr -dc 'a-z0-9' &lt; /dev/urandom | head -c 16)
+gcloud storage buckets create gs://$STAGING_BUCKET \
+  --project=$PROJECT_ID --location=us-central1
+
+gcloud services enable telemetry.googleapis.com
+
+# add to .env
+# STAGING_BUCKET=gs://adk-ae-staging-xxxx</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 12 — Part C: deploy script
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <span class="module-badge warning">Part C · Step 2</span>
+  <h2><code>deploy_ae.py</code></h2>
+  <div class="cols wide-right" style="margin-top:12px;">
+    <div>
+      <ul class="warning">
+        <li>Wrap the agent in <code>AdkApp</code></li>
+        <li><code>extra_packages</code> ships the sub-agent folder</li>
+        <li>Pin <code>requirements</code> — must match local versions</li>
+        <li>Returns a <strong>resource name</strong> → save it</li>
+      </ul>
+      <div class="callout warning" style="margin-top:14px; font-size:0.78em;">
+        ⚠️ <code>No module named …</code> → run with<br>
+        <code>PYTHONPATH=. python complex_multiagent/deploy_ae.py</code>
+      </div>
+    </div>
+    <div>
+      <pre><code class="language-python">import vertexai
+from vertexai import agent_engines
+from agent import root_agent
+
+vertexai.init(project=PROJECT_ID, location="us-central1",
+              staging_bucket=STAGING_BUCKET)
+
+app = agent_engines.AdkApp(agent=root_agent,
+                           enable_tracing=True)
+
+remote = agent_engines.create(
+    app,
+    display_name="Alphabet Earnings MultiAgent",
+    requirements=[
+        "google-cloud-aiplatform[adk,agent_engines]==1.137.0",
+        "google-adk==1.25.0"],
+    extra_packages=["alphabet_earnings_agent/"],
+)
+print(remote.resource_name)  # → save to .env</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 13 — Part C: IAM (the silent killer)
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <span class="module-badge warning">Part C · Step 3</span>
+  <h2>Grant the agent access to the data store</h2>
+  <div class="cols wide-right" style="margin-top:12px;">
+    <div>
+      <ul class="warning">
+        <li>Locally you used <strong>your own</strong> credentials</li>
+        <li>Deployed, the agent runs as a <strong>service agent</strong></li>
+        <li>It needs <code>discoveryengine.user</code> to read the RAG data store</li>
+      </ul>
+      <div class="callout warning" style="margin-top:16px;">
+        🔥 The deploy can succeed but <strong>queries fail</strong> without this. Do it <em>before</em> the first query.
+      </div>
+    </div>
+    <div>
+      <pre><code class="language-bash">export PROJECT_NUMBER=$(gcloud projects \
+  describe $PROJECT_ID \
+  --format="value(projectNumber)")
+
+gcloud projects add-iam-policy-binding $PROJECT_ID \
+  --member="serviceAccount:service-${PROJECT_NUMBER}\
+@gcp-sa-aiplatform-re.iam.gserviceaccount.com" \
+  --role="roles/discoveryengine.user"</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 14 — Part C: query the deployed agent
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <span class="module-badge warning">Part C · Step 4</span>
+  <h2>Query the deployed agent</h2>
+  <div class="cols wide-right" style="margin-top:12px;">
+    <div>
+      <ul class="warning">
+        <li>Fetch the engine by its resource name</li>
+        <li>Create a session, then <code>async_stream_query</code></li>
+        <li>Inspect <strong>Sessions</strong> &amp; <strong>Traces</strong> in the console</li>
+        <li>Or use the <strong>Playground</strong> tab — no code</li>
+      </ul>
+      <div class="callout primary" style="margin-top:16px;">
+        ✅ Milestone C: the agent answers from the Cloud, fully traced.
+      </div>
+    </div>
+    <div>
+      <pre><code class="language-python">from vertexai import agent_engines
+
+app = agent_engines.get(RESOURCE_NAME)
+session = await app.async_create_session(
+    user_id="user-1")
+
+async for event in app.async_stream_query(
+    user_id="user-1",
+    session_id=session["id"],
+    message="YouTube ad earnings in 2021?",
+):
+    print(event)</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     PART D — Gemini Enterprise
+══════════════════════════════════════════════════ -->
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 15 — Part D: expose in Gemini Enterprise
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <span class="module-badge success">Part D</span>
+  <h2>Expose it in Gemini Enterprise</h2>
+  <div class="cols wide-right" style="margin-top:12px;">
+    <div>
+      <p style="font-size:0.7em; color:var(--color-neutral-600); margin:0 0 10px;">Console → your Gemini Enterprise instance → <strong>Agents</strong></p>
+      <ol class="steps" style="font-size:0.82em;">
+        <li><strong>Add Agent</strong></li>
+        <li>Pick <strong>Custom agent via Agent Engine</strong></li>
+        <li>Skip <strong>Authorizations</strong> for now</li>
+        <li>Paste the <strong>reasoning engine resource name</strong></li>
+        <li><strong>Create</strong> → find it &amp; chat with it</li>
+      </ol>
+    </div>
+    <div>
+      <div class="callout warning">
+        ⚠️ Needs an <strong>existing</strong> Gemini Enterprise instance — provisioning is out of scope for the lab.
+      </div>
+      <div class="callout primary" style="margin-top:14px;">
+        🔒 We skip auth here. Real OAuth (GE → AE → ADK → tools) is an advanced topic — point to the repo.
+      </div>
+      <div class="callout success" style="margin-top:14px;">
+        ✅ Milestone D: end users reach the agent — no code, no terminal.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 16 — Gotchas / cheat sheet
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>Gotchas — read before you panic</h2>
+  <table class="concept-table" style="margin-top:16px; font-size:0.74em;">
+    <thead>
+      <tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>RAG returns nothing</td>
+        <td>Indexing unfinished or question off-dataset</td>
+        <td>Wait 10–30 min; ask about real data</td>
+      </tr>
+      <tr>
+        <td><code>No module named …</code></td>
+        <td>Project root not on path</td>
+        <td><code>PYTHONPATH=. python …</code></td>
+      </tr>
+      <tr>
+        <td>Deploy OK, query 403 / empty</td>
+        <td>Service agent lacks data store access</td>
+        <td>Grant <code>discoveryengine.user</code></td>
+      </tr>
+      <tr>
+        <td>Deploy fails on region</td>
+        <td><code>global</code> vs <code>us-central1</code> mismatch</td>
+        <td>Use <code>us-central1</code> for deploy &amp; bucket</td>
+      </tr>
+      <tr>
+        <td>Version errors at deploy</td>
+        <td><code>requirements</code> ≠ local versions</td>
+        <td>Pin <code>adk 1.25.0</code> / <code>aiplatform 1.137.0</code></td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="callout warning" style="margin-top:18px; font-size:0.74em;">
+    🧹 <strong>Teardown:</strong> delete the reasoning engine, the staging bucket &amp; the data store afterwards to avoid residual cost.
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 17 — Recap
+══════════════════════════════════════════════════ -->
+<section>
+  <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+  <h2>Key Concepts Recap</h2>
+  <table class="concept-table" style="margin-top:20px;">
+    <thead>
+      <tr><th>Concept</th><th>Part</th><th>What it does</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>VertexAiSearchTool</code></td><td>A</td><td>Built-in RAG tool over a Vertex AI Search data store</td></tr>
+      <tr><td>Data store</td><td>A</td><td>Managed parsing + chunking + indexing of your docs</td></tr>
+      <tr><td><code>ParallelAgent</code></td><td>B</td><td>Runs sub-agents concurrently (RAG + web)</td></tr>
+      <tr><td><code>agent_engines.create()</code></td><td>C</td><td>Deploys the agent as a managed reasoning engine</td></tr>
+      <tr><td><code>discoveryengine.user</code></td><td>C</td><td>IAM role the deployed agent needs to read the data store</td></tr>
+      <tr><td>Custom agent via AE</td><td>D</td><td>Registers the deployed agent in Gemini Enterprise</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════════════════════════════════════════
+     SLIDE 18 — Thank you
+══════════════════════════════════════════════════ -->
+<section>
+  <div style="display:flex; flex-direction:column; justify-content:center; height:100%;">
+    <div class="brand-bar"><span class="primary"></span><span class="prime"></span><span class="success"></span><span class="warning"></span></div>
+    <h1 style="font-size:2em; margin-bottom:16px;">From script to product 🚀</h1>
+    <p style="font-size:0.72em; color:var(--color-neutral-600);">
+      You shipped an agent with its own knowledge base to the Cloud.
+    </p>
+    <div style="margin-top:32px; display:flex; gap:12px; flex-wrap:wrap;">
+      <span class="tag">VertexAiSearchTool</span>
+      <span class="tag">ParallelAgent</span>
+      <span class="tag">Agent Engine</span>
+      <span class="tag">Gemini Enterprise</span>
+      <span class="tag">us-central1</span>
+      <span class="tag">RAG</span>
+    </div>
+    <div class="callout" style="margin-top:28px; font-size:0.66em;">
+      📖 Full workshop: <strong>github.com/JHernandezElena/agentdev-gcp-workshop</strong>
+      &nbsp;·&nbsp;
+      📚 Docs: <strong>google.github.io/adk-docs</strong>
+    </div>
+  </div>
+</section>
+
+</div><!-- /.slides -->
+</div><!-- /.reveal -->
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/highlight/highlight.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    transition: 'slide',
+    transitionSpeed: 'fast',
+    controls: true,
+    progress: true,
+    center: false,
+    width: 1280,
+    height: 720,
+    margin: 0,
+    plugins: [RevealHighlight, RevealNotes],
+    highlight: {
+      highlightOnLoad: true,
+    },
+  });
+</script>
+</body>
+</html>
