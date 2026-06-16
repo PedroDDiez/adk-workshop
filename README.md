@@ -23,10 +23,17 @@ source .venv/bin/activate  # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
+When you're done working on the workshop, exit the virtual environment with:
+
+```bash
+deactivate
+```
+
 ### 2. Configure each module's `.env`
 
-Every module folder ships with a `.env.example`. Copy it to `.env` and fill
-in your Google Cloud project ID:
+Every module folder ships with a `.env.example` pre-filled with the
+workshop's default Google Cloud project (`studious-osprey-493310-r4`).
+Copy it to `.env` in each module:
 
 ```bash
 for d in coding_agent weather_agent petstore_agent multi_agents; do
@@ -34,13 +41,17 @@ for d in coding_agent weather_agent petstore_agent multi_agents; do
 done
 ```
 
-Then edit each `.env`:
+The resulting `.env` looks like this:
 
 ```env
 GOOGLE_GENAI_USE_VERTEXAI=TRUE
 GOOGLE_CLOUD_LOCATION=global
-GOOGLE_CLOUD_PROJECT=your-gcp-project-id
+GOOGLE_CLOUD_PROJECT=studious-osprey-493310-r4
 ```
+
+> **Note:** `studious-osprey-493310-r4` is the default workshop project.
+> If you want to run the modules against a different GCP project,
+> change `GOOGLE_CLOUD_PROJECT` in each `.env` to your own project ID.
 
 ### 3. Run a module
 
